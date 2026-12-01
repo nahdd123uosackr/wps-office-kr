@@ -185,6 +185,32 @@ EOF
   done
 
   # 7) 폰트/MIME/데스크톱 DB
+  local custom_mime="/usr/share/mime/packages/custom-wps-office.xml"
+  if [[ -f "$custom_mime" ]]; then
+    if [[ $CHECK_ONLY -eq 1 ]]; then warn "$custom_mime 존재 (삭제 필요)"; else
+      rm -f "$custom_mime"
+      command -v update-mime-database >/dev/null 2>&1 && update-mime-database /usr/share/mime >/dev/null 2>&1 || true
+      ok "$custom_mime 삭제 및 시스템 MIME DB 갱신"
+      changed=1
+    fi
+  else
+    ok "$custom_mime 없음 (정상)"
+  fi
+
+  local prom_desktop="/usr/share/applications/wps-office-prometheus.desktop"
+  if [[ -f "$prom_desktop" ]]; then
+    if ! grep -q "^MimeType=" "$prom_desktop"; then
+      if [[ $CHECK_ONLY -eq 1 ]]; then warn "$prom_desktop MimeType 선언 없음 (수정 필요)"; else
+        sed -i '/^Categories=/i MimeType=application/wps-office.et;application/wps-office.ett;application/wps-office.ets;application/wps-office.eto;application/wps-office.xls;application/wps-office.xlt;application/vnd.ms-excel;application/msexcel;application/x-msexcel;application/wps-office.xlsx;application/wps-office.xltx;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/wps-office.doc;application/wps-office.docx;application/msword;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/wps-office.ppt;application/wps-office.pptx;application/vnd.ms-powerpoint;application/vnd.openxmlformats-officedocument.presentationml.presentation;' "$prom_desktop"
+        command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
+        ok "$prom_desktop MimeType 선언 추가 완료"
+        changed=1
+      fi
+    else
+      ok "$prom_desktop MimeType 선언됨"
+    fi
+  fi
+
   if [[ $CHECK_ONLY -eq 0 ]]; then
     command -v fc-cache >/dev/null 2>&1 && fc-cache -f >/dev/null 2>&1 || true
     command -v update-mime-database >/dev/null 2>&1 && update-mime-database /usr/share/mime >/dev/null 2>&1 || true

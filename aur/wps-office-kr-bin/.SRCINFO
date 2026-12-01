@@ -1,7 +1,7 @@
 pkgbase = wps-office-kr-bin
 	pkgdesc = WPS Office Korean-patched build (prebuilt binary from GitHub Releases)
 	pkgver = 12.1.2.29183
-	pkgrel = 2
+	pkgrel = 3
 	url = https://github.com/nahdd123uosackr/wps-office-kr
 	install = wps-office-kr-bin.install
 	arch = x86_64

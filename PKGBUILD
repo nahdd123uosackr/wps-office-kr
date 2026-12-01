@@ -5,7 +5,7 @@
 pkgbase=wps-office-kr
 pkgname=('wps-office-kr' 'wps-office-kr-mime' 'wps-office-kr-fonts')
 pkgver=12.1.2.29183
-pkgrel=1
+pkgrel=2
 pkgdesc="WPS Office with Korean locale, default yyyy-MM-dd date format, fixed MIME types, and improved font rendering (CN base, /usr/lib/office6)"
 arch=('x86_64' 'aarch64')
 url="https://github.com/nahdd123uosackr/wps-office-kr"
@@ -493,9 +493,9 @@ package_wps-office-kr() {
     install -m644 usr/lib/office6/fonts/conf/99-wps-office-font-rendering.conf usr/share/fontconfig/conf.avail/99-wps-office-font-rendering.conf
   fi
   ln -sf ../conf.avail/99-wps-office-font-rendering.conf usr/share/fontconfig/conf.default/99-wps-office-font-rendering.conf 2>/dev/null || true
-  install -d usr/share/mime/packages
-  install -m644 "${srcdir}/wps-office-mime.xml" usr/share/mime/packages/wps-office.xml 2>/dev/null || true
-  install -m755 usr/lib/office6/wps-office-disable-mime-detection.sh usr/bin/wps-office-disable-mime-detection 2>/dev/null || install -m755 "${srcdir}/wps-office-disable-mime-detection.sh" usr/bin/wps-office-disable-mime-detection 2>/dev/null || true
+  install -d "${pkgdir}/usr/share/mime/packages"
+  install -m644 "${srcdir}/wps-office-mime.xml" "${pkgdir}/usr/share/mime/packages/wps-office.xml" 2>/dev/null || true
+  install -Dm755 "${srcdir}/wps-office-disable-mime-detection.sh" "${pkgdir}/usr/bin/wps-office-disable-mime-detection"
   # CN base: install launchers, desktop files, icons, fonts, menu (actively reflected)
   install -d "${pkgdir}/usr/bin"
   if [[ -d "${srcdir}/usr/bin" ]]; then
@@ -504,6 +504,9 @@ package_wps-office-kr() {
   if [[ -d "${srcdir}/usr/share/applications" ]]; then
     install -d "${pkgdir}/usr/share/applications"
     cp -r "${srcdir}/usr/share/applications"/* "${pkgdir}/usr/share/applications" 2>/dev/null || true
+  fi
+  if [[ -f "${pkgdir}/usr/share/applications/wps-office-prometheus.desktop" ]]; then
+    sed -i '/^Categories=/i MimeType=application/wps-office.et;application/wps-office.ett;application/wps-office.ets;application/wps-office.eto;application/wps-office.xls;application/wps-office.xlt;application/vnd.ms-excel;application/msexcel;application/x-msexcel;application/wps-office.xlsx;application/wps-office.xltx;application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;application/wps-office.doc;application/wps-office.docx;application/msword;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/wps-office.ppt;application/wps-office.pptx;application/vnd.ms-powerpoint;application/vnd.openxmlformats-officedocument.presentationml.presentation;' "${pkgdir}/usr/share/applications/wps-office-prometheus.desktop"
   fi
   if [[ -d "${srcdir}/usr/share/desktop-directories" ]]; then
     install -d "${pkgdir}/usr/share/desktop-directories"
@@ -582,6 +585,7 @@ package_wps-office-kr-mime() {
   cd "${srcdir}/usr/share"
   install -d "${pkgdir}/usr/share/mime" 2>/dev/null || true
   cp -r mime/* "${pkgdir}/usr/share/mime" 2>/dev/null || true
+  rm -f "${pkgdir}/usr/share/mime/packages/custom-wps-office.xml" 2>/dev/null || true
 }
 
 package_wps-office-kr-fonts() {
