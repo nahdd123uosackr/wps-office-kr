@@ -70,10 +70,25 @@ jobs:
           tag=$(jq -r '.tag_name' <<<"$rel_json")
           rel_ver=${tag#v}
 
+          pkg_prefix="wps-office-kr-${rel_ver}-"
+          pkgrel=$(jq -r --arg prefix "$pkg_prefix" '
+            [.assets[].name
+              | select(startswith($prefix) and endswith("-x86_64.pkg.tar.zst"))
+              | ltrimstr($prefix)
+              | rtrimstr("-x86_64.pkg.tar.zst")
+              | select(test("^[0-9]+$"))
+              | tonumber]
+            | max // empty
+          ' <<<"$rel_json")
+          if [[ -z ${pkgrel} ]]; then
+            echo "::error::릴리스 주 패키지를 찾을 수 없습니다: ${pkg_prefix}<pkgrel>-x86_64.pkg.tar.zst"
+            exit 1
+          fi
+
           names=(
-            "wps-office-kr-${rel_ver}-1-x86_64.pkg.tar.zst"
-            "wps-office-kr-mime-${rel_ver}-1-any.pkg.tar.zst"
-            "wps-office-kr-fonts-${rel_ver}-1-any.pkg.tar.zst"
+            "wps-office-kr-${rel_ver}-${pkgrel}-x86_64.pkg.tar.zst"
+            "wps-office-kr-mime-${rel_ver}-${pkgrel}-any.pkg.tar.zst"
+            "wps-office-kr-fonts-${rel_ver}-${pkgrel}-any.pkg.tar.zst"
           )
           sums=()
           for n in "${names[@]}"; do
