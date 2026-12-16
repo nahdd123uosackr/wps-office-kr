@@ -4,7 +4,7 @@
 
 pkgbase=wps-office-kr
 pkgname=('wps-office-kr' 'wps-office-kr-mime' 'wps-office-kr-fonts')
-pkgver=12.1.2.29183
+pkgver=12.1.2.30327
 pkgrel=2
 pkgdesc="WPS Office with Korean locale, default yyyy-MM-dd date format, fixed MIME types, and improved font rendering (CN base, /usr/lib/office6)"
 arch=('x86_64' 'aarch64')
@@ -28,7 +28,7 @@ _get_source_url() {
 }
 source_x86_64=("wps-office_${pkgver}_amd64.deb::$(_get_source_url amd64)")
 source_aarch64=("wps-office_${pkgver}_arm64.deb::$(_get_source_url arm64)")
-sha256sums_x86_64=('77ffbdc1be76c834e1853c27ff9063e49d5d3b1f30b206d785761b5bf560c83b')
+sha256sums_x86_64=('7b3b25acb55f66471981e2884990c235013feb097214e833815eb6cc19e988be')
 sha256sums_aarch64=('SKIP')
 
 install=wps-office-kr.install
