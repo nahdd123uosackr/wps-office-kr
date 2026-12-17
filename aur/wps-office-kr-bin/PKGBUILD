@@ -1,7 +1,7 @@
 # Maintainer: nahdd123 <nahdd123@gmail.com>
 pkgname=wps-office-kr-bin
-pkgver=12.0.2.29183
-pkgrel=3
+pkgver=12.1.2.30327
+pkgrel=1
 pkgdesc='WPS Office Korean-patched build (prebuilt binary from GitHub Releases)'
 arch=('x86_64')
 url='https://github.com/nahdd123uosackr/wps-office-kr'
@@ -30,9 +30,9 @@ source=("${_pkgs[0]}::${_gh}/${_pkgs[0]}"
         "${_pkgs[1]}::${_gh}/${_pkgs[1]}"
         "${_pkgs[2]}::${_gh}/${_pkgs[2]}")
 sha256sums=(
-            '354a239a3a14a7afb40fd172bfeabd16785381865b1e56f540fcb9c5bd6e9960'
-            'f2935c9ab05a92a24d8a0a5b798ac34a9e4c32b6582b29f533a46eb7563962e9'
-            'ca0885c92c909e754aff37837af8f569ac2999360dc28227b5bc1349b14b9965')
+            'a55bf6d167eaee917c16564bd2f14d8ac6e6ec2129994fdf62c02962742c4af7'
+            '76e7986266effee1c8f65803615cc1cc140c4474bd4e98662ba190f29f7f380a'
+            'c3ca7f41a7c0e9072ff203f1fd2ce50800aea204dee5e75d101710a755aba00a')
 
 package() {
   # 미리 빌드된 pacman 패키지들을 그대로 풀어 재패키징한다.
