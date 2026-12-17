@@ -1,7 +1,7 @@
 # Maintainer: nahdd123 <nahdd123@gmail.com>
 pkgname=wps-office-kr-bin
 pkgver=12.1.2.30327
-pkgrel=1
+pkgrel=2
 pkgdesc='WPS Office Korean-patched build (prebuilt binary from GitHub Releases)'
 arch=('x86_64')
 url='https://github.com/nahdd123uosackr/wps-office-kr'
