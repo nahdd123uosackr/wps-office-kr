@@ -154,6 +154,7 @@ jobs:
           grep -E 'pkgver = |pkgrel = |sha256sums = ' aur/wps-office-kr-bin/.SRCINFO | head -5 || true
 
       - name: Push to AUR
+        id: aur_push
         if: steps.gate.outputs.deploy == '1'
         run: |
           set -euo pipefail
@@ -169,12 +170,20 @@ jobs:
 
           aur_repo=/tmp/aur-repo
           rm -rf "$aur_repo"
-          if ! git clone --quiet "ssh://aur@aur.archlinux.org/${PKGBASE}.git" "$aur_repo" 2>/dev/null; then
+          clone_err=$(mktemp)
+          if ! git clone --quiet "ssh://aur@aur.archlinux.org/${PKGBASE}.git" "$aur_repo" 2>"$clone_err"; then
+            # 인증 실패를 '신규 패키지'로 오인하면 push 단계에서야 exit 128 로 드러난다
+            if grep -qiE 'permission denied|publickey|host key verification' "$clone_err"; then
+              echo "::error::AUR SSH 인증 실패: AUR_SSH_PRIVATE_KEY 가 AUR 계정에 등록된 키인지 확인하세요"
+              cat "$clone_err" >&2
+              exit 1
+            fi
             echo "신규 패키지: 빈 저장소 초기화"
             mkdir -p "$aur_repo"
             git -C "$aur_repo" init -q -b master
             git -C "$aur_repo" remote add origin "ssh://aur@aur.archlinux.org/${PKGBASE}.git"
           fi
+          rm -f "$clone_err"
 
           # AUR은 하위 디렉터리를 허용하지 않으므로 평면 파일만 복사
           cp "${AUR_DIR}/PKGBUILD" "${AUR_DIR}/.SRCINFO" "${AUR_DIR}/wps-office-kr-bin.install" "$aur_repo/"
@@ -187,6 +196,7 @@ jobs:
             git -C "$aur_repo" push -q origin master
             echo "AUR push 완료: ${{ steps.gate.outputs.version }}-${{ steps.gate.outputs.pkgrel }}"
           fi
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
           rm -f "$AUR_KEY"
 
       - name: Commit updated PKGBUILD to repo
@@ -200,6 +210,14 @@ jobs:
             git commit -q -m "aur: wps-office-kr-bin ${{ steps.gate.outputs.version }}-${{ steps.gate.outputs.pkgrel }}"
             git push
           fi
+
+      - name: Rollback version record
+        if: failure() && steps.gate.outputs.deploy == '1' && steps.aur_push.outputs.pushed != 'true'
+        run: |
+          set -euo pipefail
+          # AUR push 이전에 실패했으므로 이 실행에서 갱신한 버전 기록만 원복한다.
+          git checkout -- aur/wps-office-kr-bin/PKGBUILD aur/wps-office-kr-bin/.SRCINFO
+          echo "버전 기록 롤백 완료: $(grep -E '^(pkgver|pkgrel)=' aur/wps-office-kr-bin/PKGBUILD | tr '\n' ' ')"
 
       - name: Report failure
         if: failure()
