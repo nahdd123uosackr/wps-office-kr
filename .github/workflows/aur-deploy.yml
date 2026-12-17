@@ -110,19 +110,18 @@ jobs:
           echo "release=${rel_ver} | aur=${aur_ver:-<none>}-${aur_rel:-?}"
 
           deploy=0
-          pkgrel=1
+          # AUR PKGBUILD 의 source 는 릴리스 자산 이름을 그대로 쓰므로
+          # pkgrel 은 릴리스 자산의 pkgrel 과 일치해야 한다 (불일치 시 404).
           if [[ -z ${aur_ver} ]]; then
-            echo "AUR에 패키지 없음 → 최초 배포"
+            echo "AUR에 패키지 없음 → 최초 배포 (pkgrel=${pkgrel})"
             deploy=1
           elif [[ ${aur_ver} != "${rel_ver}" ]]; then
-            echo "버전 변경: ${aur_ver} -> ${rel_ver} → 배포 (pkgrel=1)"
+            echo "버전 변경: ${aur_ver} -> ${rel_ver} → 배포 (pkgrel=${pkgrel})"
             deploy=1
           elif [[ "${aur_sums[*]}" != "${sums[*]}" ]]; then
-            pkgrel=$(( ${aur_rel:-1} + 1 ))
             echo "버전 동일하지만 자산 내용 변경 → 재배포 (pkgrel=${pkgrel})"
             deploy=1
           elif [[ "${{ inputs.force }}" == "true" ]]; then
-            pkgrel=$(( ${aur_rel:-1} + 1 ))
             echo "강제 배포 요청 (pkgrel=${pkgrel})"
             deploy=1
           else
